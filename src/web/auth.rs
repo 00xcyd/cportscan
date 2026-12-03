@@ -86,7 +86,7 @@ pub struct RegisterRequest {
 async fn register(
     State(state): State<SharedState>,
     Json(body): Json<RegisterRequest>,
-) -> ApiResult<Json<Value>> {
+) -> ApiResult<(StatusCode, Json<Value>)> {
     if !state.config.allow_registration {
         return Err(error(StatusCode::FORBIDDEN, "Registration is disabled"));
     }
@@ -139,11 +139,14 @@ async fn register(
     let id = result.last_insert_rowid();
     let token = sign(&state, id, &username, &email)?;
 
-    Ok(Json(json!({
-        "message": "User registered successfully",
-        "token": token,
-        "user": { "id": id, "username": username, "email": email }
-    })))
+    Ok((
+        StatusCode::CREATED,
+        Json(json!({
+            "message": "User registered successfully",
+            "token": token,
+            "user": { "id": id, "username": username, "email": email }
+        })),
+    ))
 }
 
 #[derive(Deserialize)]
