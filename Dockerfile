@@ -1,4 +1,4 @@
-FROM rust:1.82-slim AS build
+FROM rust:1.90-slim AS build
 WORKDIR /app
 COPY . .
 RUN apt-get update && apt-get install -y pkg-config libssl-dev && cargo build --release
